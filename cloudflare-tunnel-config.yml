@@ -1,0 +1,26 @@
+# Cloudflare Tunnel 설정 파일 (참고용 예시)
+#
+# 이 파일은 실제 Cloudflare Tunnel 설정의 참고용입니다.
+# 실제 config.yml은 ~/.cloudflared/config.yml 에 위치합니다.
+#
+# 설정 방법:
+# 1. cloudflared를 설치합니다: curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64.deb -o cloudflared.deb && sudo dpkg -i cloudflared.deb
+# 2. 로그인합니다: cloudflared tunnel login
+# 3. 터널을 생성합니다: cloudflared tunnel create profanity-chatbot
+# 4. DNS 레코드를 설정합니다: cloudflared tunnel route dns profanity-chatbot horizonatlas.org
+# 5. 이 파일을 참고하여 ~/.cloudflared/config.yml을 작성합니다.
+# 6. 서비스로 등록합니다: sudo cloudflared service install
+
+# 터널 ID (cloudflared tunnel create 실행 시 생성되는 UUID)
+# 아래 값을 실제 터널 ID로 교체하세요.
+tunnel: YOUR_TUNNEL_ID_HERE
+
+# 인증 파일 경로 (cloudflared tunnel login 시 생성)
+credentials-file: /home/pi/.cloudflared/YOUR_TUNNEL_ID_HERE.json
+
+ingress:
+  # horizonatlas.org → localhost:3000 (Next.js 앱)
+  - hostname: horizonatlas.org
+    service: http://localhost:3000
+  # 와일드카드 - 매칭되지 않는 요청은 404 반환
+  - service: http_status:404

@@ -30,6 +30,7 @@ export interface I18nStrings {
   imageError: string;
   imageSizeError: string;
   greeting: string;
+  regenerate: string;
 }
 
 export interface ChatRequest {

@@ -7,14 +7,34 @@ import MessageBubble from './MessageBubble';
 interface MessageListProps {
   messages: Message[];
   isStreaming: boolean;
+  onRegenerate?: () => void;
+  onSpeak?: (text: string, locale: 'ko' | 'en', messageId: string) => void;
+  onStopSpeak?: () => void;
+  speakingId?: string | null;
 }
 
-export default function MessageList({ messages, isStreaming }: MessageListProps) {
+export default function MessageList({
+  messages,
+  isStreaming,
+  onRegenerate,
+  onSpeak,
+  onStopSpeak,
+  speakingId,
+}: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isStreaming]);
+
+  // Find last assistant message index
+  let lastAssistantIndex = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role === 'assistant') {
+      lastAssistantIndex = i;
+      break;
+    }
+  }
 
   return (
     <div
@@ -28,6 +48,12 @@ export default function MessageList({ messages, isStreaming }: MessageListProps)
           key={message.id}
           message={message}
           isStreaming={isStreaming && index === messages.length - 1 && message.role === 'assistant'}
+          isLastAssistant={index === lastAssistantIndex}
+          showRegenerate={!isStreaming}
+          onRegenerate={onRegenerate}
+          onSpeak={onSpeak}
+          onStopSpeak={onStopSpeak}
+          isSpeakingThis={speakingId === message.id}
         />
       ))}
       <div ref={bottomRef} />

@@ -8,11 +8,11 @@ function getBaseUrl() {
 }
 
 function getDefaultModel() {
-  return process.env.OLLAMA_MODEL || 'gemma3:1b';
+  return process.env.OLLAMA_MODEL || 'phi3:3.8b';
 }
 
 function getVisionModel() {
-  return process.env.OLLAMA_VISION_MODEL || 'gemma3:1b';
+  return process.env.OLLAMA_VISION_MODEL || 'phi3:3.8b';
 }
 
 interface OllamaChatParams {

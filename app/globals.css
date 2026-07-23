@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Minimal monochrome palette - WCAG 2.1 AA compliant */
   --color-bg-primary: #fafafa;
@@ -43,15 +45,11 @@ body {
   outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :focus-visible {
-    outline-color: var(--color-dark-text-secondary);
-  }
+.dark :focus-visible {
+  outline-color: var(--color-dark-text-secondary);
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: var(--color-dark-bg-primary);
-    color: var(--color-dark-text-primary);
-  }
+.dark body {
+  background-color: var(--color-dark-bg-primary);
+  color: var(--color-dark-text-primary);
 }

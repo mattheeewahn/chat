@@ -1,6 +1,8 @@
 'use client';
 
 import { useChat } from '../hooks/useChat';
+import { useTheme } from '../hooks/useTheme';
+import { useTTS } from '../hooks/useTTS';
 import Header from './Header';
 import MessageList from './MessageList';
 import InputBar from './InputBar';
@@ -20,8 +22,12 @@ export default function ChatContainer() {
     toggleLocale,
     sendMessage,
     startNewChat,
+    regenerate,
     isLoaded,
   } = useChat();
+
+  const { preference, cycleTheme } = useTheme();
+  const { speak, stop, isSpeaking, speakingId } = useTTS();
 
   if (!isLoaded) {
     return (
@@ -43,9 +49,18 @@ export default function ChatContainer() {
         onNewChat={startNewChat}
         locale={locale}
         onToggleLocale={toggleLocale}
+        themePreference={preference}
+        onCycleTheme={cycleTheme}
       />
       <main className="flex flex-1 flex-col overflow-hidden mx-auto w-full max-w-4xl">
-        <MessageList messages={messages} isStreaming={isStreaming} />
+        <MessageList
+          messages={messages}
+          isStreaming={isStreaming}
+          onRegenerate={regenerate}
+          onSpeak={speak}
+          onStopSpeak={stop}
+          speakingId={speakingId}
+        />
         <InputBar
           onSend={sendMessage}
           isLoading={isLoading}

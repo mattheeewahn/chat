@@ -1,10 +1,19 @@
 import type { OllamaMessage } from '../types';
 
-const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
-const DEFAULT_MODEL = process.env.OLLAMA_MODEL || 'llama3.1';
-const VISION_MODEL = process.env.OLLAMA_VISION_MODEL || 'llava';
 const TIMEOUT_MS = 30000;
 const RETRY_DELAY_MS = 2000;
+
+function getBaseUrl() {
+  return process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
+}
+
+function getDefaultModel() {
+  return process.env.OLLAMA_MODEL || 'gemma3:1b';
+}
+
+function getVisionModel() {
+  return process.env.OLLAMA_VISION_MODEL || 'gemma3:1b';
+}
 
 interface OllamaChatParams {
   model?: string;
@@ -32,7 +41,7 @@ export async function isAvailable(): Promise<boolean> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-    const response = await fetch(`${OLLAMA_BASE_URL}/api/tags`, {
+    const response = await fetch(`${getBaseUrl()}/api/tags`, {
       signal: controller.signal,
     });
 
@@ -49,7 +58,7 @@ export async function isAvailable(): Promise<boolean> {
  */
 export async function* chat(params: OllamaChatParams): AsyncGenerator<string> {
   const hasImages = params.images && params.images.length > 0;
-  const model = params.model || (hasImages ? VISION_MODEL : DEFAULT_MODEL);
+  const model = params.model || (hasImages ? getVisionModel() : getDefaultModel());
 
   const body = {
     model,
@@ -57,7 +66,7 @@ export async function* chat(params: OllamaChatParams): AsyncGenerator<string> {
     stream: true,
   };
 
-  const response = await fetchWithRetry(`${OLLAMA_BASE_URL}/api/chat`, {
+  const response = await fetchWithRetry(`${getBaseUrl()}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -168,5 +177,5 @@ function delay(ms: number): Promise<void> {
  * 메시지 배열에서 이미지가 포함된 경우, 해당 모델을 선택한다.
  */
 export function getModelForRequest(hasImages: boolean): string {
-  return hasImages ? VISION_MODEL : DEFAULT_MODEL;
+  return hasImages ? getVisionModel() : getDefaultModel();
 }

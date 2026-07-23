@@ -6,6 +6,8 @@ module.exports = {
       env: {
         PORT: 3000,
         OLLAMA_BASE_URL: 'http://localhost:11434',
+        OLLAMA_MODEL: 'gemma3:4b',
+        OLLAMA_VISION_MODEL: 'gemma3:4b',
         NODE_ENV: 'production',
       },
       instances: 1,
